@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata = {
   title: "ArbiterAI — An AI jury for every payment",
   description:
-    "Five AI agents debate a purchase, subscription or invoice before you pay. PayPal executes only what the jury and you approve.",
+    "Five AI agents debate a purchase, subscription or invoice before you pay. Only the amount the jury and you approve can be charged.",
 };
 
 export const viewport = {

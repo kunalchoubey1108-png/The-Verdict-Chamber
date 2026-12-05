@@ -1,4 +1,4 @@
-# README.ai — ArbiterAI (hackathon branch)
+# README.ai — ArbiterAI (generic branch)
 
 This file is a working guide for coding agents. Prefer the source code and `package.json` as the source of truth when they disagree with prose docs. The original stock-research app (The Verdict Chamber) lives on `main`; do not change `main` unless explicitly asked.
 

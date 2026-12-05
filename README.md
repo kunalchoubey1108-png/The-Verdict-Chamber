@@ -1,10 +1,10 @@
 # ArbiterAI — an AI jury for every payment
 
-> **Hackathon branch.** ArbiterAI is the entry for **Build What's Next with PayPal and AI**, built on top of The Verdict Chamber. The original project is preserved unchanged on the [`main` branch](https://github.com/kunalchoubey1108-png/The-Verdict-Chamber/tree/main).
+> ArbiterAI is built on top of The Verdict Chamber. The original project is preserved unchanged on the [`main` branch](https://github.com/kunalchoubey1108-png/The-Verdict-Chamber/tree/main).
 
-ArbiterAI puts an adversarial AI jury between you and the checkout button. Describe a purchase, subscription or invoice. Four AI counsel argue it out over computed evidence, a judge rules **PROCEED**, **MODIFY** or **REJECT**, and PayPal then charges only the amount the jury approved, and only after you confirm.
+ArbiterAI puts an adversarial AI jury between you and the checkout button. Describe a purchase, subscription or invoice. Four AI counsel argue it out over computed evidence, a judge rules **PROCEED**, **MODIFY** or **REJECT**, and the payment step then charges only the amount the jury approved, and only after you confirm.
 
-AI decision support, not financial advice. Payments run in the PayPal **sandbox**.
+AI decision support, not financial advice. Payments run in **sandbox** (test) mode; the current payment provider is PayPal.
 
 ## How it works
 
@@ -56,7 +56,7 @@ Requirements: Node.js 22.12 or newer and npm.
 ```sh
 git clone https://github.com/kunalchoubey1108-png/The-Verdict-Chamber.git
 cd The-Verdict-Chamber
-git switch hackathon
+git switch generic
 npm ci
 cp .env.local.example .env.local
 npm run dev
@@ -124,7 +124,7 @@ The full judge-facing script is in [`docs/demo-script.md`](docs/demo-script.md).
 - `lib/agents/` — prompts, sequential orchestration, verdict schema, money rules, demo jury
 - `lib/payments/` — approval signing and the PayPal Orders v2 client
 - `lib/validation/`, `lib/types/` — shared schemas and contracts
-- `docs/` — Devpost write-up, demo-video script, pitch outline
+- `docs/` — demo-video script
 
 ## Known limitations
 
@@ -144,10 +144,10 @@ The full judge-facing script is in [`docs/demo-script.md`](docs/demo-script.md).
 
 ## The original project
 
-The Verdict Chamber, on `main`, is a pre-trade stock research app: submit an investment thesis and a five-role jury (Bull, Bear, Risk, Quant, Judge) reviews it against market evidence. ArbiterAI keeps its core idea, a structured adversarial AI review, and points it at everyday payments with PayPal executing the outcome.
+The Verdict Chamber, on `main`, is a pre-trade stock research app: submit an investment thesis and a five-role jury (Bull, Bear, Risk, Quant, Judge) reviews it against market evidence. ArbiterAI keeps its core idea, a structured adversarial AI review, and points it at everyday payments with a payment provider executing the outcome.
 
 - Browse the original: https://github.com/kunalchoubey1108-png/The-Verdict-Chamber/tree/main
-- See every hackathon change: `git diff main...hackathon`
+- See every change from the original: `git diff main...generic`
 
 ## License
 

@@ -18,7 +18,7 @@ const STEPS = [
   },
   {
     num: "04",
-    title: "YOU CONFIRM, PAYPAL PAYS",
+    title: "YOU CONFIRM, THEN PAY",
     desc: "Nothing moves until you confirm. Only the approved amount can be charged.",
   },
 ];
@@ -81,7 +81,7 @@ export default function HomePage() {
         </div>
 
         <p className="mt-12 font-mono text-[11px] uppercase tracking-wider text-fog">
-          AI decision support, not financial advice · Payments run in PayPal sandbox mode
+          AI decision support, not financial advice · Payments run in sandbox (test) mode
         </p>
       </section>
     </div>
