@@ -11,8 +11,8 @@ import { signApproval } from "@/lib/payments/approval";
 import { juryRequestSchema } from "@/lib/validation/decision";
 import { readJsonBody } from "@/lib/utils/readJsonBody";
 
-// Bound jury streams; raise only when the deployment plan and UX require it.
-export const maxDuration = 60;
+// Bound jury streams: five model calls of up to 20 s each (CALL_TIMEOUT_MS), plus streaming.
+export const maxDuration = 120;
 const MAX_REQUEST_BYTES = 64 * 1024;
 
 export async function POST(req: NextRequest) {

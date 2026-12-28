@@ -28,6 +28,8 @@ const API_KEY =
 
 // Cost ceiling per call. Generous because the model's thinking tokens count too; the prompts ask for ~250 words.
 const CALL_LIMITS = { maxTokens: 4096, maxRetries: 1 };
+// Five calls at this limit must fit inside the jury route's maxDuration, or the visitor gets no verdict.
+const CALL_TIMEOUT_MS = 20_000;
 
 const AGENTS: { id: AgentId; system: string }[] = [
   { id: "bull", system: BULL_SYSTEM_PROMPT },
@@ -92,7 +94,7 @@ export async function runJury(
 ): Promise<VerdictCard | null> {
   if (signal?.aborted) return null;
   const evidenceText = formatEvidence(decision, evidence);
-  const live = Boolean(API_KEY && API_KEY !== "your_gemini_api_key_here");
+  let live = Boolean(API_KEY && API_KEY !== "your_gemini_api_key_here");
   const prior: { agent: AgentId; text: string }[] = [];
   let verdict: VerdictCard | null = null;
 
@@ -115,18 +117,20 @@ export async function runJury(
     let text = "";
     let judge: JudgeOutput | undefined;
     let simulated = !live;
+    const timeout = AbortSignal.timeout(CALL_TIMEOUT_MS);
+    const abortSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
     try {
       if (!live) {
         ({ text, judge } = simulate(id));
         await streamWords(text, id, onEvent, signal);
       } else if (id === "judge") {
         onEvent({ type: "agent_chunk", agent: id, chunk: "*The Judge is deliberating…*\n\n" });
-        const { object } = await generateObject({ ...CALL_LIMITS, model: google(MODEL), schema: judgeSchema, system, prompt, abortSignal: signal });
+        const { object } = await generateObject({ ...CALL_LIMITS, model: google(MODEL), schema: judgeSchema, system, prompt, abortSignal });
         judge = object;
         text = object.ruling;
         await streamWords(text, id, onEvent, signal);
       } else {
-        const result = streamText({ ...CALL_LIMITS, model: google(MODEL), system, prompt, abortSignal: signal });
+        const result = streamText({ ...CALL_LIMITS, model: google(MODEL), system, prompt, abortSignal });
         // fullStream, not textStream: textStream silently drops provider errors.
         for await (const part of result.fullStream) {
           if (part.type === "error") throw part.error;
@@ -135,12 +139,14 @@ export async function runJury(
             onEvent({ type: "agent_chunk", agent: id, chunk: part.textDelta });
           }
         }
+        abortSignal.throwIfAborted(); // a timed-out stream can end early without an error
         if (!text.trim()) throw new Error(`Empty response from ${MODEL}`);
       }
     } catch (err) {
       if (signal?.aborted) return verdict;
       console.warn(`[runJury] Falling back to simulated argument for agent ${id}:`, err);
       simulated = true;
+      live = false; // already retried: don't make the visitor wait for four more failures
       ({ text, judge } = simulate(id));
       await streamWords("\n\n" + text, id, onEvent, signal);
     }

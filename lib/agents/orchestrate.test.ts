@@ -23,6 +23,7 @@ describe("runJury when live Gemini calls fail", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.doUnmock("ai");
     vi.doUnmock("@ai-sdk/google");
@@ -68,6 +69,16 @@ describe("runJury when live Gemini calls fail", () => {
     expect(events.filter((e) => e.type === "verdict")).toHaveLength(1);
     expect(verdict).toMatchObject({ outcome: "PROCEED", approvedAmount: 129 });
     expect(doneFlags(events)).toEqual({ bull: true, bear: true, risk: true, quant: true, judge: true });
+    expect(modelCalls).toHaveLength(1); // no further calls once the provider has failed
+  });
+
+  it("still reaches a verdict when a model call times out mid-answer", async () => {
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort(new DOMException("timed out", "TimeoutError")));
+    const jury = await liveJury([{ type: "text-delta", textDelta: "Half an arg" }]);
+    const { verdict, events } = await collect(jury);
+
+    expect(doneFlags(events).bull).toBe(true);
+    expect(verdict).toMatchObject({ outcome: "PROCEED", approvedAmount: 129 });
   });
 
   it("caps output tokens and retries on all five model calls", async () => {

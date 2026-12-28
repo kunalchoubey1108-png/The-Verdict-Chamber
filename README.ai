@@ -52,4 +52,4 @@ ArbiterAI is a Next.js 15 / React 19 / TypeScript app. A user describes a money 
 
 ## Deployment notes
 
-`vercel.json` selects the Mumbai (`bom1`) region. `app/api/jury/route.ts` caps duration at 60 seconds; five sequential model calls may need more on slow models. The PayPal host is hard-wired to the sandbox in `lib/payments/paypal.ts`.
+`vercel.json` selects the Mumbai (`bom1`) region. `app/api/jury/route.ts` caps duration at 120 seconds, which must stay above five times `CALL_TIMEOUT_MS` in `lib/agents/orchestrate.ts`; the first failed call switches the remaining jurors to the demo jury. The PayPal host is hard-wired to the sandbox in `lib/payments/paypal.ts`.
