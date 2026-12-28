@@ -26,6 +26,9 @@ const API_KEY =
   process.env.GEMINI_API_KEY ||
   "";
 
+// Cost ceiling per call. Generous because the model's thinking tokens count too; the prompts ask for ~250 words.
+const CALL_LIMITS = { maxTokens: 4096, maxRetries: 1 };
+
 const AGENTS: { id: AgentId; system: string }[] = [
   { id: "bull", system: BULL_SYSTEM_PROMPT },
   { id: "bear", system: BEAR_SYSTEM_PROMPT },
@@ -118,12 +121,12 @@ export async function runJury(
         await streamWords(text, id, onEvent, signal);
       } else if (id === "judge") {
         onEvent({ type: "agent_chunk", agent: id, chunk: "*The Judge is deliberating…*\n\n" });
-        const { object } = await generateObject({ model: google(MODEL), schema: judgeSchema, system, prompt, abortSignal: signal });
+        const { object } = await generateObject({ ...CALL_LIMITS, model: google(MODEL), schema: judgeSchema, system, prompt, abortSignal: signal });
         judge = object;
         text = object.ruling;
         await streamWords(text, id, onEvent, signal);
       } else {
-        const result = streamText({ model: google(MODEL), system, prompt, abortSignal: signal });
+        const result = streamText({ ...CALL_LIMITS, model: google(MODEL), system, prompt, abortSignal: signal });
         // fullStream, not textStream: textStream silently drops provider errors.
         for await (const part of result.fullStream) {
           if (part.type === "error") throw part.error;

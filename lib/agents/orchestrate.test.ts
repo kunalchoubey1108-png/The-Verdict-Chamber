@@ -28,14 +28,22 @@ describe("runJury when live Gemini calls fail", () => {
     vi.doUnmock("@ai-sdk/google");
   });
 
+  let modelCalls: unknown[] = [];
   /** Load runJury in live mode with the AI SDK replaced by fakes; the judge call always fails. */
   async function liveJury(counselParts: unknown[]) {
+    modelCalls = [];
     vi.resetModules();
     vi.stubEnv("GEMINI_API_KEY", "test-key"); // read at module load
     vi.doMock("@ai-sdk/google", () => ({ google: () => ({}) }));
     vi.doMock("ai", () => ({
-      streamText: () => ({ fullStream: (async function* () { yield* counselParts; })() }),
-      generateObject: () => Promise.reject(new Error("schema validation failed")),
+      streamText: (options: unknown) => {
+        modelCalls.push(options);
+        return { fullStream: (async function* () { yield* counselParts; })() };
+      },
+      generateObject: (options: unknown) => {
+        modelCalls.push(options);
+        return Promise.reject(new Error("schema validation failed"));
+      },
     }));
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     return (await import("./orchestrate")).runJury;
@@ -60,6 +68,14 @@ describe("runJury when live Gemini calls fail", () => {
     expect(events.filter((e) => e.type === "verdict")).toHaveLength(1);
     expect(verdict).toMatchObject({ outcome: "PROCEED", approvedAmount: 129 });
     expect(doneFlags(events)).toEqual({ bull: true, bear: true, risk: true, quant: true, judge: true });
+  });
+
+  it("caps output tokens and retries on all five model calls", async () => {
+    const jury = await liveJury([{ type: "text-delta", textDelta: "A real argument." }]);
+    await collect(jury);
+
+    expect(modelCalls).toHaveLength(5);
+    for (const call of modelCalls) expect(call).toMatchObject({ maxTokens: 4096, maxRetries: 1 });
   });
 
   it("treats an empty counsel response as a failure", async () => {
