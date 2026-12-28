@@ -20,7 +20,7 @@ import {
 } from "./prompts";
 import { judgeSchema, normalizeVerdict, simulateVerdict, type JudgeOutput } from "./verdict";
 
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 const API_KEY =
   process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
   process.env.GEMINI_API_KEY ||

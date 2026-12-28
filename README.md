@@ -19,7 +19,7 @@ AI decision support, not financial advice. Payments run in **sandbox** (test) mo
 
 | | What | How |
 | --- | --- | --- |
-| **AI** | Google Gemini (`gemini-3.8-flash` by default) through the Vercel AI SDK (`ai`, `@ai-sdk/google`) | Four counsel stream arguments with `streamText`; the judge returns a typed verdict with `generateObject` and a Zod schema. Prompts tell every agent to cite the computed evidence and to treat user-typed text as untrusted data. |
+| **AI** | Google Gemini (`gemini-3.5-flash-lite` by default) through the Vercel AI SDK (`ai`, `@ai-sdk/google`) | Four counsel stream arguments with `streamText`; the judge returns a typed verdict with `generateObject` and a Zod schema. Prompts tell every agent to cite the computed evidence and to treat user-typed text as untrusted data. |
 | **PayPal** | PayPal REST **Orders v2** API (OAuth client credentials, create order, capture order) and the **PayPal JavaScript SDK** buttons, sandbox environment | The verdict decides whether an order can exist and for how much. `POST /api/paypal/orders` creates an order only from a valid server-signed approval; `POST /api/paypal/orders/[id]/capture` captures it after buyer approval. Both send `PayPal-Request-Id` so retries and double clicks do not create duplicate orders or captures. |
 
 ### Why the payment is safe to automate
@@ -71,7 +71,7 @@ With no keys at all the full flow still runs: the demo jury argues and rules, an
 | Variable | Needed for | Purpose |
 | --- | --- | --- |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Live AI | Gemini API key ([get one](https://aistudio.google.com/app/apikey)). `GEMINI_API_KEY` is accepted as an alias. |
-| `GEMINI_MODEL` | Optional | Model override; defaults to `gemini-3.8-flash`. |
+| `GEMINI_MODEL` | Optional | Model override; defaults to `gemini-3.5-flash-lite`. |
 | `PAYPAL_CLIENT_ID` | Real payments | PayPal **sandbox** REST app client ID ([create an app](https://developer.paypal.com/dashboard/applications/sandbox)). Sent to the browser for the PayPal button. |
 | `PAYPAL_CLIENT_SECRET` | Real payments | PayPal sandbox REST app secret. Server-side only. |
 | `VERDICT_SIGNING_SECRET` | Real payments | Random string of at least 32 characters, e.g. `openssl rand -hex 32`. Signs jury approvals; without it, payments are disabled when PayPal is configured. |

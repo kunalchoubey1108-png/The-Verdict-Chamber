@@ -11,7 +11,7 @@ ArbiterAI is a Next.js 15 / React 19 / TypeScript app. A user describes a money 
 - Node.js 22.12 or newer; npm with `package-lock.json`.
 - Install: `npm ci` · Develop: `npm run dev` · Build: `npm run build` · Serve: `npm start`
 - Checks: `npm run lint`, `npm run typecheck`, `npm test` (Vitest)
-- Copy `.env.local.example` to `.env.local`. Keys: `GOOGLE_GENERATIVE_AI_API_KEY` (or `GEMINI_API_KEY`), optional `GEMINI_MODEL` (default `gemini-3.8-flash`), `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `VERDICT_SIGNING_SECRET`. All optional: without Gemini a labelled demo jury runs; without PayPal the payment step records a labelled simulated payment.
+- Copy `.env.local.example` to `.env.local`. Keys: `GOOGLE_GENERATIVE_AI_API_KEY` (or `GEMINI_API_KEY`), optional `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `VERDICT_SIGNING_SECRET`. All optional: without Gemini a labelled demo jury runs; without PayPal the payment step records a labelled simulated payment.
 
 ## Routes
 
