@@ -81,7 +81,7 @@ export default function HomePage() {
         </div>
 
         <p className="mt-12 font-mono text-[11px] uppercase tracking-wider text-fog">
-          AI decision support, not financial advice · Payments run in sandbox (test) mode
+          AI decision support, not financial advice · No real money moves
         </p>
       </section>
     </div>

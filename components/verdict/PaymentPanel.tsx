@@ -73,7 +73,7 @@ export function PaymentReceipt({ payment }: { payment: PaymentRecord }) {
         {payment.captureId && <div>Capture: <span className="text-bone">{payment.captureId}</span></div>}
         <div>{fmtDateTime(payment.at)}</div>
       </dl>
-      {simulated && <p className="text-[11px] text-cb-amber">Simulated: PayPal credentials are not configured, so no order was created.</p>}
+      {simulated && <p className="text-[11px] text-cb-amber">Simulated: no order was created and no money moved.</p>}
     </section>
   );
 }
@@ -160,7 +160,7 @@ export function PaymentPanel({ decision, verdict, approvalToken, payment, onPaid
     return (
       <section className="rounded-[18px] border-2 border-cb-red/40 bg-cb-red/10 p-5 space-y-1" aria-label="Payment">
         <div className="font-tech text-[10px] font-bold uppercase tracking-wider text-cb-red">No payment</div>
-        <p className="text-sm text-bone">The jury rejected this decision, so no PayPal order can be created.</p>
+        <p className="text-sm text-bone">The jury rejected this decision, so nothing can be paid.</p>
         <p className="font-mono text-xs text-fog">{fmtUSD(decision.amount)} not spent.</p>
       </section>
     );
@@ -214,7 +214,7 @@ export function PaymentPanel({ decision, verdict, approvalToken, payment, onPaid
             {PAYPAL_READY ? `Continue to PayPal (${fmtUSD(amount)})` : `Simulate payment of ${fmtUSD(amount)}`}
           </button>
           {!PAYPAL_READY && (
-            <p className="text-[11px] text-fog">PayPal credentials are not configured, so this records a simulated payment only.</p>
+            <p className="text-[11px] text-fog">Demo mode: this records a simulated payment only. No money moves.</p>
           )}
         </>
       ) : (
