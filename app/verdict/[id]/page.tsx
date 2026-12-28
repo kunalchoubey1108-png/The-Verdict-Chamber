@@ -45,8 +45,8 @@ export default function ReviewRoomPage() {
             </div>
             <span className="font-display text-2xl tracking-wide text-paper-white">ARBITERAI</span>
           </Link>
-          <span className="text-graphite">/</span>
-          <span className="decal-orange text-[9px]">REVIEW IN SESSION</span>
+          <span className="hidden sm:inline text-graphite">/</span>
+          <span className="hidden sm:inline-flex decal-orange text-[9px]">REVIEW IN SESSION</span>
         </div>
         <div className="flex items-center gap-6 text-xs font-tech tracking-wider uppercase">
           <Link href="/verdict/new" className="text-fog hover:text-cb-orange transition-colors">[+] NEW REVIEW</Link>

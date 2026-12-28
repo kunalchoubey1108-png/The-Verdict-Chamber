@@ -32,8 +32,8 @@ async function getResponseError(response: Response, fallback: string): Promise<s
 export function DemoJuryNotice() {
   return (
     <p className="rounded-lg border-2 border-cb-amber/60 bg-cb-amber/10 p-3 text-sm text-cb-amber" role="status">
-      <strong>Demo jury:</strong> Gemini is not configured (or a call failed), so some arguments come from the built-in
-      deterministic jury, not a live AI model. Set <code>GOOGLE_GENERATIVE_AI_API_KEY</code> for live AI.
+      <strong>Demo jury:</strong> live AI was unavailable for some or all of this review, so the jurors marked DEMO JUROR
+      used built-in rules instead of an AI model. The numbers and money limits work the same way.
     </p>
   );
 }

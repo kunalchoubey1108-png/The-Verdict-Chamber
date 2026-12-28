@@ -132,7 +132,8 @@ export function AgentCard({ message, isLatest }: AgentCardProps) {
           </div>
         ) : (
           <div className="prose prose-invert max-w-none prose-p:my-2 prose-headings:font-tech prose-headings:text-white prose-strong:text-cb-orange prose-code:text-cb-amber prose-code:font-mono prose-code:text-xs">
-            <ReactMarkdown>{message.content}</ReactMarkdown>
+            {/* No images or links: injected user text must not make the model's answer load or open outside URLs. */}
+            <ReactMarkdown disallowedElements={["img", "a"]} unwrapDisallowed>{message.content}</ReactMarkdown>
             {isStreaming && (
               <span className="inline-block w-1 h-4 bg-cb-orange ml-1 animate-pulse" />
             )}
