@@ -16,8 +16,6 @@ import { nanoid } from "nanoid";
 type Phase = "deliberating" | "verdict" | "error";
 
 async function getResponseError(response: Response, fallback: string): Promise<string> {
-  // Sent by the hosting firewall's rate limit, so the body is not ours.
-  if (response.status === 429) return "Too many reviews from your network. Wait 10 minutes, then try again.";
   try {
     const body: unknown = await response.json();
     if (body && typeof body === "object" && "error" in body && typeof body.error === "string") {
@@ -26,7 +24,8 @@ async function getResponseError(response: Response, fallback: string): Promise<s
   } catch {
     // Fall back when the server returned no usable error body.
   }
-  return fallback;
+  // The hosting firewall's per-network limit sends its own body, unlike our per-visitor limit above.
+  return response.status === 429 ? "Too many reviews from your network. Wait 10 minutes, then try again." : fallback;
 }
 
 export function DemoJuryNotice() {

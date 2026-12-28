@@ -133,6 +133,7 @@ The full judge-facing script is in [`docs/demo-script.md`](docs/demo-script.md).
 - **Browser storage.** Decisions, verdicts and receipts live in the browser's localStorage; there are no accounts or server database. History keeps the newest 50 reviews; older ones drop out of History, the impact summary and the archive export. Use **Download Report Archive** on the history page to keep a copy.
 - **Evidence comes only from your inputs.** ArbiterAI does not look up prices, merchants or your PayPal transaction history.
 - **Approval window.** A signed approval expires after 30 minutes; after that, start a new review to pay.
+- **Demo limit.** Each visitor can run 4 reviews every 24 hours (`lib/reviewLimit.ts`; off under `npm run dev`). The count is a cookie, so pair it with a per-IP rate limit on `POST /api/jury` at your host and a spend cap on the Gemini key.
 - **Function time.** The jury route is capped at 120 seconds (`maxDuration`) and each model call at 20 seconds. If a call fails or times out, the remaining jurors use the labelled demo jury, so a review always reaches a verdict.
 
 ## Roadmap (not built)

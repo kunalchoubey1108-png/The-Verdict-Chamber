@@ -13,6 +13,7 @@ import {
   type DecisionFormValues,
 } from "@/lib/validation/decision";
 import { saveDecision } from "@/lib/utils/storage";
+import { REVIEW_LIMIT } from "@/lib/reviewLimit";
 
 // Demo scenarios for judges: each one exercises a different verdict path.
 const EXAMPLES: { label: string; values: DecisionFormValues }[] = [
@@ -223,7 +224,8 @@ export function DecisionForm() {
       </button>
 
       <p className="text-center font-sans text-[11px] leading-relaxed text-fog">
-        Nothing is paid at this step. You confirm any payment after the verdict.
+        Nothing is paid at this step. You confirm any payment after the verdict. This demo allows {REVIEW_LIMIT} reviews per
+        visitor every 24 hours.
       </p>
     </form>
   );

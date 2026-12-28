@@ -10,10 +10,15 @@ import { buildEvidence } from "@/lib/decision/evidence";
 import { signApproval } from "@/lib/payments/approval";
 import { juryRequestSchema } from "@/lib/validation/decision";
 import { readJsonBody } from "@/lib/utils/readJsonBody";
+import { REVIEW_LIMIT } from "@/lib/reviewLimit";
 
 // Bound jury streams: five model calls of up to 20 s each (CALL_TIMEOUT_MS), plus streaming.
 export const maxDuration = 120;
 const MAX_REQUEST_BYTES = 64 * 1024;
+
+// shortcut: a cookie count, which clearing cookies resets; the hosting firewall's per-IP limit covers that.
+// Move the count to a shared store if the demo ever needs an exact quota.
+const COUNT_COOKIE = "arbiter_reviews";
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,6 +31,14 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return Response.json({ error: "Invalid decision. Check the amount, budget and fields." }, { status: 400 });
     }
+    const used = Math.max(0, Number(req.cookies.get(COUNT_COOKIE)?.value) || 0);
+    if (used >= REVIEW_LIMIT && process.env.NODE_ENV !== "development") {
+      return Response.json(
+        { error: `This demo allows ${REVIEW_LIMIT} reviews per visitor every 24 hours, and you have used them all. Your past verdicts are still in History.` },
+        { status: 429 }
+      );
+    }
+
     const { decision } = parsed.data;
     const evidence = buildEvidence(decision);
 
@@ -82,6 +95,7 @@ export async function POST(req: NextRequest) {
         "Cache-Control": "no-cache, no-transform",
         "X-Accel-Buffering": "no", // disable Nginx buffering on Vercel
         Connection: "keep-alive",
+        "Set-Cookie": `${COUNT_COOKIE}=${used + 1}; Path=/api/jury; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`,
       },
     });
   } catch (err) {

@@ -21,11 +21,11 @@ function juryEmits(v: VerdictCard) {
   });
 }
 
-async function postJury(body: unknown) {
+async function postJury(body: unknown, cookie = "") {
   const res = await POST(
     new NextRequest("http://localhost/api/jury", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie },
       body: JSON.stringify(body),
     })
   );
@@ -65,6 +65,22 @@ describe("POST /api/jury", () => {
     const { res } = await postJury({ decision: { ...decision, amount: -5 } });
 
     expect(res.status).toBe(400);
+    expect(res.headers.get("Set-Cookie")).toBeNull(); // a typo must not use up a review
+    expect(runJury).not.toHaveBeenCalled();
+  });
+
+  it("allows four reviews per visitor, then refuses without calling the AI", async () => {
+    juryEmits(makeVerdictCard());
+    let cookie = "";
+    for (let i = 0; i < 4; i++) {
+      const { res } = await postJury({ decision }, cookie);
+      expect(res.status).toBe(200);
+      cookie = res.headers.get("Set-Cookie")!.split(";")[0];
+    }
+    vi.mocked(runJury).mockClear();
+    const { res } = await postJury({ decision }, cookie);
+
+    expect(res.status).toBe(429);
     expect(runJury).not.toHaveBeenCalled();
   });
 });
